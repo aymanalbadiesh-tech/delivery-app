@@ -277,6 +277,19 @@
   </div>
 </div>
 
+<!-- كاشف الأخطاء العام -->
+<script>
+  window.addEventListener("error", function(e) {
+    const el = document.getElementById("menuList");
+    if (el) el.innerHTML = `<div class="empty" style="color:#ef4444;direction:ltr;text-align:left;">ERROR: ${e.message}</div>`;
+  });
+  window.addEventListener("unhandledrejection", function(e) {
+    const el = document.getElementById("menuList");
+    if (el) el.innerHTML = `<div class="empty" style="color:#ef4444;direction:ltr;text-align:left;">PROMISE: ${e.reason}</div>`;
+  });
+</script>
+
+<!-- كود Firebase والمنطق التفاعلي -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { initializeFirestore, getDocs, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -311,7 +324,16 @@
     updateCartUI();
   }
 
+  // مهلة زمنية لإظهار زر إعادة المحاولة عند بطء الشبكة
+  const menuTimer = setTimeout(() => {
+    const el = document.getElementById("menuList");
+    if (el && el.textContent.includes("جاري تحميل المنيو")) {
+      el.innerHTML = `<div class="empty" style="color:#ea580c;">تأخر الاتصال بقاعدة البيانات.<br><button class="btn-sec" style="margin-top:10px;" onclick="location.reload()">إعادة المحاولة 🔄</button></div>`;
+    }
+  }, 10000);
+
   function applyMenuData(snap) {
+    clearTimeout(menuTimer);
     MENU = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(i => i.available !== false);
     renderCategories();
     window.renderMenu();
@@ -319,8 +341,9 @@
   }
 
   function showLoadError(err) {
+    clearTimeout(menuTimer);
     document.getElementById("menuList").innerHTML =
-      `<div class="empty" style="color:#ef4444;">فشل تحميل المنيو:<br><small style="direction:ltr;display:block;margin-top:6px;">${err.message}</small></div>`;
+      `<div class="empty" style="color:#ef4444;">فشل تحميل المنيو:<br><small style="direction:ltr;display:block;margin-top:6px;">${err.message}</small><br><button class="btn-sec" onclick="location.reload()">إعادة المحاولة 🔄</button></div>`;
   }
 
   getDocs(collection(db, "menu")).then(applyMenuData).catch(showLoadError);
@@ -363,7 +386,8 @@
           </div>
           <div class="item-info">
             <span class="item-cat">${item.category || 'عام'}</span>
-            <h3 class="item-name">${item.name}</h3>${item.desc ? `<p class="item-desc">${item.desc}</p>` : ''}
+            <h3 class="item-name">${item.name}</h3>
+            ${item.desc ? `<p class="item-desc">${item.desc}</p>` : ''}
             <div class="item-bottom">
               <span class="price">${Number(item.price).toLocaleString()} د.ع</span>
               ${qty > 0
@@ -393,7 +417,17 @@
     document.getElementById("modalItemDesc").textContent = item.desc || "وجبة طازجة ومحضرة حسب الطلب.";
     document.getElementById("modalItemPrice").textContent = `${Number(item.price).toLocaleString()} د.ع`;
     document.getElementById("modalItemImg").innerHTML = item.image
-      ? `<img src="${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='${item.emoji \vert{}\vert{} '🍽️'}'">` : (item.emoji \vert{}\vert{} '🍽️'); updateModalQtyUI(); document.getElementById("itemModal").classList.add("open"); };  window.changeModalQty = (d) => { modalQty = Math.max(1, modalQty + d); updateModalQtyUI(); }; function updateModalQtyUI() { document.getElementById("modalQtyNum").textContent = modalQty; if (activeModalItem) { document.getElementById("modalAddBtn").textContent = `إضافة للسلة — ${(modalQty * Number(activeModalItem.price)).toLocaleString()} د.ع`;
+      ? `<img src="${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='${item.emoji || '🍽️'}'">`
+      : (item.emoji || '🍽️');
+    updateModalQtyUI();
+    document.getElementById("itemModal").classList.add("open");
+  };
+
+  window.changeModalQty = (d) => { modalQty = Math.max(1, modalQty + d); updateModalQtyUI(); };
+  function updateModalQtyUI() {
+    document.getElementById("modalQtyNum").textContent = modalQty;
+    if (activeModalItem) {
+      document.getElementById("modalAddBtn").textContent = `إضافة للسلة — ${(modalQty * Number(activeModalItem.price)).toLocaleString()} د.ع`;
     }
   }
   window.confirmAddFromModal = () => {
@@ -427,7 +461,8 @@
     const { total, count } = getCartStats();
     document.getElementById("headerBadge").textContent = count;
     document.getElementById("fcbCount").textContent = count;
-    document.getElementById("fcbPrice").textContent = `${total.toLocaleString()} د.ع`; document.getElementById("cartTotalPrice").textContent = `${total.toLocaleString()} د.ع`;
+    document.getElementById("fcbPrice").textContent = `${total.toLocaleString()} د.ع`;
+    document.getElementById("cartTotalPrice").textContent = `${total.toLocaleString()} د.ع`;
     const isTracking = !document.getElementById("trackSection").classList.contains("hidden");
     document.getElementById("floatingCartBar").classList.toggle("hidden", count === 0 || isTracking);
   }
@@ -515,11 +550,14 @@
           <div class="step-label">${s}</div>
         </div>
       `).join("");
-      const itemsTxt = (o.items || []).map(i => `${i.name} ×${i.qty}`).join("، ");
+      const itemsTxt = (o.items || []).map(i => `${i.name} × ${i.qty}`).join("، ");
       document.getElementById("trackInfo").innerHTML =
-        `<strong>الاسم:</strong> ${o.customerName}<br>` + `<strong>الهاتف:</strong> ${o.phone}<br>` +
-        `<strong>العنوان:</strong> ${o.address}<br>` + `<strong>الطلبات:</strong> ${itemsTxt}<br>` +
-        `<strong>المبلغ الإجمالي:</strong> <span style="color:var(--primary); font-weight:800;">${Number(o.total).toLocaleString()} د.ع</span>` + (o.driver ? `<br><strong>🛵 سائق الدلفري:</strong> ${o.driver}` : "");
+        `<strong>الاسم:</strong> ${o.customerName}<br>` +
+        `<strong>الهاتف:</strong> ${o.phone}<br>` +
+        `<strong>العنوان:</strong> ${o.address}<br>` +
+        `<strong>الطلبات:</strong> ${itemsTxt}<br>` +
+        `<strong>المبلغ الإجمالي:</strong> <span style="color:var(--primary); font-weight:800;">${Number(o.total).toLocaleString()} د.ع</span>` +
+        (o.driver ? `<br><strong>🛵 سائق الدلفري:</strong> ${o.driver}` : "");
     });
   }
 
