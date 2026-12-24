@@ -336,11 +336,15 @@
   }
 
   // تحميل المنيو من Firestore
+    // تحميل المنيو من Firestore مع إظهار أي خطأ
   onSnapshot(collection(db, "menu"), (snap) => {
     MENU = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(i => i.available !== false);
     renderCategories();
     window.renderMenu();
     updateCartUI();
+  }, (err) => {
+    document.getElementById("menuList").innerHTML =
+      `<div class="empty" style="color:#ef4444;">حدث خطأ في الاتصال:<br><small>${err.message}</small></div>`;
   });
 
   function renderCategories() {
