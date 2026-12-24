@@ -20,60 +20,28 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 30px; }
 
-    /* الهيدر */
-    header {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
-      box-shadow: 0 3px 12px rgba(2,132,199,0.3);
-    }
+    header { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 3px 12px rgba(2,132,199,0.3); }
     .header-row { display: flex; justify-content: space-between; align-items: center; max-width: 640px; margin: auto; }
     .brand { font-size: 1.15rem; font-weight: 800; }
-    .score-pill {
-      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35);
-      padding: 4px 10px; border-radius: 99px; font-size: 0.82rem; font-weight: 800;
-    }
+    .score-pill { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); padding: 4px 10px; border-radius: 99px; font-size: 0.82rem; font-weight: 800; }
 
-    /* التبويبات */
     .tabs { display: flex; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 19; }
-    .tab-btn {
-      flex: 1; padding: 12px; border: none; background: transparent; color: var(--muted);
-      font-size: 0.92rem; font-weight: 800; cursor: pointer; border-bottom: 3px solid transparent;
-    }
+    .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; color: var(--muted); font-size: 0.92rem; font-weight: 800; cursor: pointer; border-bottom: 3px solid transparent; }
     .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #f0f9ff; }
 
     .container { padding: 14px 12px; max-width: 640px; margin: auto; }
-
-    /* شاشة تسجيل السائق */
-    .reg-card {
-      background: var(--card); border-radius: 20px; padding: 20px 16px; margin-top: 10px;
-      box-shadow: 0 8px 25px rgba(15,23,42,0.08);
-    }
-    .photo-box {
-      width: 120px; height: 120px; border-radius: 50%; margin: 12px auto;
-      background: #e0f2fe; border: 3px dashed var(--primary); overflow: hidden;
-      display: flex; align-items: center; justify-content: center; flex-direction: column;
-      cursor: pointer; color: var(--primary); font-weight: 700; font-size: 0.8rem; text-align: center;
-    }
+    .reg-card { background: var(--card); border-radius: 20px; padding: 20px 16px; margin-top: 10px; box-shadow: 0 8px 25px rgba(15,23,42,0.08); }
+    .photo-box { width: 120px; height: 120px; border-radius: 50%; margin: 12px auto; background: #e0f2fe; border: 3px dashed var(--primary); overflow: hidden; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; color: var(--primary); font-weight: 700; font-size: 0.8rem; text-align: center; }
     .photo-box img { width: 100%; height: 100%; object-fit: cover; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
-    .input {
-      width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border);
-      font-size: 0.95rem; outline: none; background: #f8fafc;
-    }
+    .input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--border); font-size: 0.95rem; outline: none; background: #f8fafc; }
     .input:focus { border-color: var(--primary); background: #fff; }
 
-    /* بطاقات السائق والطلبات */
-    .driver-profile {
-      background: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px;
-      display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
+    .driver-profile { background: #fff; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
     .dp-img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #e0f2fe; border: 2px solid var(--primary); }
     .dp-info { flex: 1; font-size: 0.85rem; line-height: 1.4; }
-    .card {
-      background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(15,23,42,0.06); border-right: 5px solid var(--accent);
-    }
+    .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); border-right: 5px solid var(--accent); }
     .card.mine { border-right-color: var(--purple); }
     .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; background: #fff7ed; color: var(--accent); }
@@ -82,22 +50,14 @@
     .items { background: #f8fafc; padding: 9px 10px; border-radius: 10px; margin: 8px 0; font-size: 0.86rem; }
     .actions { display: flex; gap: 8px; margin-top: 10px; }
 
-    .btn {
-      width: 100%; border: none; border-radius: 12px; padding: 12px; font-weight: 800;
-      font-size: 0.95rem; cursor: pointer; color: #fff; text-align: center; text-decoration: none;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
+    .btn { width: 100%; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer; color: #fff; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-primary { background: var(--primary); }
     .btn-accept { background: linear-gradient(135deg, #ea580c, #f97316); box-shadow: 0 4px 12px rgba(234,88,12,0.3); }
     .btn-call { background: var(--primary); flex: 0.8; }
     .btn-done { background: var(--success); flex: 1.2; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .toast {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-100px);
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px;
-      font-size: 0.88rem; font-weight: 700; z-index: 100; transition: 0.3s; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-    }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-100px); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; font-weight: 700; z-index: 100; transition: 0.3s; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .empty { text-align: center; color: var(--muted); padding: 36px 14px; background: #fff; border-radius: 16px; }
     .hidden { display: none !important; }
@@ -114,41 +74,32 @@
   </div>
 </header>
 
-<!-- شاشة تسجيل السائق -->
 <div class="container" id="registerScreen">
   <div class="reg-card">
     <h2 style="margin:0 0 6px; text-align:center;">تسجيل سائق جديد</h2>
-    <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.86rem;">
-      أكمل بياناتك لمرة واحدة فقط لتتمكن من استلام الطلبات والمنافسة عليها
-    </p>
-
+    <p style="margin:0 0 14px; text-align:center; color:var(--muted); font-size:0.86rem;">أكمل بياناتك لمرة واحدة فقط لتتمكن من استلام الطلبات والمنافسة عليها</p>
     <label for="photoInput" class="photo-box" id="photoPreview">
       <span style="font-size:2rem;">📷</span>
       <span>التقط صورة للوجه</span>
     </label>
     <input type="file" id="photoInput" accept="image/*" capture="user" style="display:none;" onchange="window.handlePhoto(event)" />
-
     <div class="form-group">
       <label>الاسم الكامل *</label>
       <input id="regName" class="input" type="text" placeholder="مثال: علي حسن" />
     </div>
-
     <div class="form-group">
       <label>رقم الدراجة أو السيارة *</label>
       <input id="regVehicle" class="input" type="text" placeholder="مثال: 45210 بغداد / دراجة سوداء" />
     </div>
-
     <button class="btn btn-primary" id="regBtn" onclick="window.registerDriver()">✅ تسجيل وبدء استلام الطلبات</button>
   </div>
 </div>
 
-<!-- شاشة العمل الرئيسية للسائق -->
 <div id="mainScreen" class="hidden">
   <div class="tabs">
     <button class="tab-btn active" id="tabAvailBtn" onclick="window.switchTab('avail')">🔥 متاحة (<span id="availCount">0</span>)</button>
     <button class="tab-btn" id="tabMineBtn" onclick="window.switchTab('mine')">📦 طلباتي (<span id="mineCount">0</span>)</button>
   </div>
-
   <div class="container">
     <div class="driver-profile">
       <img id="dpImg" class="dp-img" src="" alt="صورة السائق" />
@@ -157,7 +108,6 @@
         <span style="color:var(--muted);">🛵 <span id="dpVehicle">-</span></span>
       </div>
     </div>
-
     <div id="availList"></div>
     <div id="mineList" class="hidden"></div>
   </div>
@@ -165,7 +115,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { initializeFirestore, getDocs, collection, addDoc, doc, updateDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeFirestore, getDocs, collection, addDoc, doc, updateDoc, onSnapshot, runTransaction, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDzlf_CB8oLNhWn0wEZ5HKRauPQgfE8yn0",
@@ -184,28 +134,21 @@
 
   function showToast(msg) {
     const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
+    t.textContent = msg; t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  // ضغط صورة الوجه لتكون خفيفة وسريعة الحفظ
   window.handlePhoto = (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
+    const file = event.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const size = 240;
-        canvas.width = size;
-        canvas.height = size;
+        const size = 240; canvas.width = size; canvas.height = size;
         const ctx = canvas.getContext("2d");
         const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
         tempPhotoBase64 = canvas.toDataURL("image/jpeg", 0.65);
         document.getElementById("photoPreview").innerHTML = `<img src="${tempPhotoBase64}" alt="وجه السائق" />`;
       };
@@ -219,18 +162,10 @@
     const vehicle = document.getElementById("regVehicle").value.trim();
     if (name.length < 2) return showToast("يرجى كتابة اسمك الكامل");
     if (vehicle.length < 2) return showToast("يرجى كتابة رقم الدراجة أو السيارة");
-
     const btn = document.getElementById("regBtn");
-    btn.disabled = true;
-    btn.textContent = "جاري التسجيل...";
-
+    btn.disabled = true; btn.textContent = "جاري التسجيل...";
     try {
-      const ref = await addDoc(collection(db, "drivers"), {
-        name,
-        vehicle,
-        photo: tempPhotoBase64 || "",
-        createdAt: serverTimestamp()
-      });
+      const ref = await addDoc(collection(db, "drivers"), { name, vehicle, photo: tempPhotoBase64 || "", createdAt: serverTimestamp() });
       driverProfile = { id: ref.id, name, vehicle, photo: tempPhotoBase64 || "" };
       localStorage.setItem("driverProfile", JSON.stringify(driverProfile));
       showToast("تم تسجيلك بنجاح! بالتوفيق 🚀");
@@ -238,8 +173,7 @@
     } catch (e) {
       alert("خطأ أثناء التسجيل: " + e.message);
     } finally {
-      btn.disabled = false;
-      btn.textContent = "✅ تسجيل وبدء استلام الطلبات";
+      btn.disabled = false; btn.textContent = "✅ تسجيل وبدء استلام الطلبات";
     }
   };
 
@@ -257,99 +191,75 @@
     document.getElementById("scorePill").classList.remove("hidden");
     document.getElementById("dpName").textContent = driverProfile.name;
     document.getElementById("dpVehicle").textContent = driverProfile.vehicle;
-    if (driverProfile.photo) {
-      document.getElementById("dpImg").src = driverProfile.photo;
-    } else {
-      document.getElementById("dpImg").style.display = "none";
-    }
+    if (driverProfile.photo) document.getElementById("dpImg").src = driverProfile.photo;
+    else document.getElementById("dpImg").style.display = "none";
+    document.getElementById("doneCount").textContent = localStorage.getItem("driverDoneCount") || "0";
     startOrdersListener();
   }
 
   function renderOrders(snap) {
     const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     all.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-    // الطلبات المتاحة: لم يُسلَّم ولم يقبله أي سائق بعد
-    const avail = all.filter(o => o.status !== "تم التسليم" && !o.driverId);
-    // طلباتي الحالية
-    const mine = all.filter(o => o.status !== "تم التسليم" && o.driverId === driverProfile.id);
-    // عدد الطلبات التي أنجزها هذا السائق
-    const doneCount = all.filter(o => o.status === "تم التسليم" && o.driverId === driverProfile.id).length;
+    const avail = all.filter(o => !o.driverId);
+    const mine = all.filter(o => o.driverId === driverProfile.id);
 
     document.getElementById("availCount").textContent = avail.length;
     document.getElementById("mineCount").textContent = mine.length;
-    document.getElementById("doneCount").textContent = doneCount;
 
     const availEl = document.getElementById("availList");
-    if (!avail.length) {
-      availEl.innerHTML = `<div class="empty">لا توجد طلبات متاحة الآن.<br><small>خليك جاهز! أول ما ينزل طلب راح يظهر هنا فوراً ⚡</small></div>`;
-    } else {
-      availEl.innerHTML = avail.map(o => {
-        const itemsTxt = (o.items || []).map(i => `• ${i.name} × ${i.qty}`).join("<br>");
-        return `
-          <div class="card">
-            <div class="head">
-              <strong>👤 ${o.customerName || "زبون"}</strong>
-              <span class="badge">🔥 متاح للقبول</span>
-            </div>
-            <div class="line">📍 <strong>العنوان:</strong> ${o.address || "-"}</div>
-            <div class="items">${itemsTxt}</div>
-            <div class="line" style="color:var(--accent); font-weight:800;">💰 المطلوب: ${Number(o.total || 0).toLocaleString()} د.ع</div>
-            <div class="actions">
-              <button class="btn btn-accept" onclick="window.acceptOrder('${o.id}', this)">⚡ قبول الطلب الآن</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+    availEl.innerHTML = !avail.length
+      ? `<div class="empty">لا توجد طلبات متاحة الآن.<br><small>خليك جاهز! أول ما ينزل طلب راح يظهر هنا فوراً ⚡</small></div>`
+      : avail.map(o => {
+          const itemsTxt = (o.items || []).map(i => `• ${i.name} × ${i.qty}`).join("<br>");
+          return `
+            <div class="card">
+              <div class="head"><strong>👤 ${o.customerName || "زبون"}</strong><span class="badge">🔥 متاح للقبول</span></div>
+              <div class="line">📍 <strong>العنوان:</strong> ${o.address || "-"}</div>
+              <div class="items">${itemsTxt}</div>
+              <div class="line" style="color:var(--accent); font-weight:800;">💰 المطلوب: ${Number(o.total || 0).toLocaleString()} د.ع</div>
+              <div class="actions"><button class="btn btn-accept" onclick="window.acceptOrder('${o.id}', this)">⚡ قبول الطلب الآن</button></div>
+            </div>`;
+        }).join("");
 
     const mineEl = document.getElementById("mineList");
-    if (!mine.length) {
-      mineEl.innerHTML = `<div class="empty">لا توجد طلبات قيد التوصيل لديك حالياً.</div>`;
-    } else {
-      mineEl.innerHTML = mine.map(o => {
-        const itemsTxt = (o.items || []).map(i => `• ${i.name} × ${i.qty}`).join("<br>");
-        return `
-          <div class="card mine">
-            <div class="head">
-              <strong>👤 ${o.customerName || "زبون"}</strong>
-              <span class="badge mine">🛵 في عهدتك</span>
-            </div>
-            <div class="line">📍 <strong>العنوان:</strong> ${o.address || "-"}</div>
-            <div class="line">📞 <strong>الهاتف:</strong> ${o.phone || "-"}</div>
-            <div class="items">${itemsTxt}</div>
-            <div class="line" style="color:var(--accent); font-weight:800;">💰 المطلوب: ${Number(o.total || 0).toLocaleString()} د.ع</div>
-            <div class="actions">
-              <a class="btn btn-call" href="tel:${o.phone}">📞 اتصال</a>
-              <button class="btn btn-done" onclick="window.finishOrder('${o.id}')">✅ تم التسليم</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+    mineEl.innerHTML = !mine.length
+      ? `<div class="empty">لا توجد طلبات قيد التوصيل لديك حالياً.</div>`
+      : mine.map(o => {
+          const itemsTxt = (o.items || []).map(i => `• ${i.name} × ${i.qty}`).join("<br>");
+          return `
+            <div class="card mine">
+              <div class="head"><strong>👤 ${o.customerName || "زبون"}</strong><span class="badge mine">🛵 في عهدتك</span></div>
+              <div class="line">📍 <strong>العنوان:</strong> ${o.address || "-"}</div>
+              <div class="line">📞 <strong>الهاتف:</strong> ${o.phone || "-"}</div>
+              <div class="items">${itemsTxt}</div>
+              <div class="line" style="color:var(--accent); font-weight:800;">💰 المطلوب: ${Number(o.total || 0).toLocaleString()} د.ع</div>
+              <div class="actions">
+                <a class="btn btn-call" href="tel:${o.phone}">📞 اتصال</a>
+                <button class="btn btn-done" onclick="window.finishOrder('${o.id}')">✅ تم التسليم</button>
+              </div>
+            </div>`;
+        }).join("");
   }
 
   function startOrdersListener() {
-    getDocs(collection(db, "orders")).then(renderOrders).catch(e => {
+    const activeQuery = query(
+      collection(db, "orders"),
+      where("status", "in", ["قيد الانتظار", "قيد التحضير", "خرج للتوصيل"])
+    );
+    getDocs(activeQuery).then(renderOrders).catch(e => {
       document.getElementById("availList").innerHTML = `<div class="empty" style="color:#ef4444;">خطأ: ${e.message}</div>`;
     });
-    onSnapshot(collection(db, "orders"), renderOrders);
+    onSnapshot(activeQuery, renderOrders);
   }
 
-  // قبول الطلب بنظام Transaction لمنع قبول نفس الطلب من سائقين في نفس اللحظة
   window.acceptOrder = async (orderId, btnEl) => {
-    btnEl.disabled = true;
-    btnEl.textContent = "جاري الحجز...";
+    btnEl.disabled = true; btnEl.textContent = "جاري الحجز...";
     const orderRef = doc(db, "orders", orderId);
-
     try {
       await runTransaction(db, async (tx) => {
         const snap = await tx.get(orderRef);
         if (!snap.exists()) throw new Error("الطلب غير موجود");
-        const data = snap.data();
-        if (data.driverId) {
-          throw new Error("TAKEN");
-        }
+        if (snap.data().driverId) throw new Error("TAKEN");
         tx.update(orderRef, {
           driverId: driverProfile.id,
           driver: `${driverProfile.name} (${driverProfile.vehicle})`,
@@ -359,11 +269,8 @@
       showToast("مبروك! الطلب أصبح لك، انطلق للتوصيل 🚀");
       window.switchTab("mine");
     } catch (e) {
-      if (e.message === "TAKEN") {
-        showToast("عذراً! سبقك سائق آخر وقبل هذا الطلب ⏱️");
-      } else {
-        alert("حدث خطأ: " + e.message);
-      }
+      if (e.message === "TAKEN") showToast("عذراً! سبقك سائق آخر وقبل هذا الطلب ⏱️");
+      else alert("حدث خطأ: " + e.message);
     }
   };
 
@@ -371,15 +278,14 @@
     if (!confirm("هل تم تسليم الطلب للزبون واستلام المبلغ؟")) return;
     try {
       await updateDoc(doc(db, "orders", orderId), { status: "تم التسليم" });
+      const newCount = Number(localStorage.getItem("driverDoneCount") || "0") + 1;
+      localStorage.setItem("driverDoneCount", String(newCount));
+      document.getElementById("doneCount").textContent = String(newCount);
       showToast("تم تسجيل التسليم بنجاح! أحسنت 🏆");
-    } catch (e) {
-      alert("خطأ: " + e.message);
-    }
+    } catch (e) { alert("خطأ: " + e.message); }
   };
 
-  if (driverProfile) {
-    initMainScreen();
-  }
+  if (driverProfile) initMainScreen();
 </script>
 </body>
 </html>
