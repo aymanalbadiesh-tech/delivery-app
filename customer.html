@@ -300,6 +300,8 @@
     </div>
   </div>
 </div>
+
+<!-- كاشف الأخطاء العام (منفصل) -->
 <script>
   window.addEventListener("error", function(e) {
     document.body.insertAdjacentHTML("afterbegin",
@@ -317,9 +319,10 @@
   });
 </script>
 
+<!-- كود Firebase والمنطق التفاعلي -->
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeFirestore, getDocs, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDzlf_CB8oLNhWn0wEZ5HKRauPQgfE8yn0",
@@ -331,7 +334,7 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
   let MENU = [];
   let currentCat = "الكل";
@@ -351,17 +354,23 @@
     updateCartUI();
   }
 
-  // تحميل المنيو من Firestore
-    // تحميل المنيو من Firestore مع إظهار أي خطأ
-  onSnapshot(collection(db, "menu"), (snap) => {
+  function applyMenuData(snap) {
     MENU = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(i => i.available !== false);
     renderCategories();
     window.renderMenu();
     updateCartUI();
-  }, (err) => {
+  }
+
+  function showLoadError(err) {
     document.getElementById("menuList").innerHTML =
-      `<div class="empty" style="color:#ef4444;">حدث خطأ في الاتصال:<br><small>${err.message}</small></div>`;
-  });
+      `<div class="empty" style="color:#ef4444;">فشل تحميل المنيو:<br><small style="direction:ltr;display:block;margin-top:6px;">${err.message}</small></div>`;
+  }
+
+  // جلب فوري أول مرة لضمان السرعة وعدم التعليق
+  getDocs(collection(db, "menu")).then(applyMenuData).catch(showLoadError);
+
+  // استماع لحظي للتحديثات من الأدمن
+  onSnapshot(collection(db, "menu"), applyMenuData, showLoadError);
 
   function renderCategories() {
     const cats = ["الكل", ...new Set(MENU.map(i => i.category).filter(Boolean))];
@@ -415,4 +424,220 @@
   };
 
   window.quickAdd = (id) => {
-    cart[id] = (cart[id] || 0) + 
+    cart[id] = (cart[id] || 0) + 1;
+    saveCart();
+    window.renderMenu();
+    showToast("تمت الإضافة إلى السلة ✓");
+  };
+
+  // نافذة تفاصيل الصنف
+  window.openItemModal = (id) => {
+    const item = MENU.find(i => i.id === id);
+    if (!item) return;
+    activeModalItem = item;
+    modalQty = cart[id] || 1;
+    document.getElementById("modalItemTitle").textContent = item.name;
+    document.getElementById("modalItemCat").textContent = item.category || "عام";
+    document.getElementById("modalItemDesc").textContent = item.desc || "وجبة طازجة ومحضرة حسب الطلب.";
+    document.getElementById("modalItemPrice").textContent = `${Number(item.price).toLocaleString()} د.ع`;
+    document.getElementById("modalItemImg").innerHTML = item.image
+      ? `<img src="${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='${item.emoji || '🍽️'}'">`
+      : (item.emoji || '🍽️');
+    updateModalQtyUI();
+    document.getElementById("itemModal").classList.add("open");
+  };
+
+  window.changeModalQty = (d) => {
+    modalQty = Math.max(1, modalQty + d);
+    updateModalQtyUI();
+  };
+
+  function updateModalQtyUI() {
+    document.getElementById("modalQtyNum").textContent = modalQty;
+    if (activeModalItem) {
+      const sub = modalQty * Number(activeModalItem.price);
+      document.getElementById("modalAddBtn").textContent = `إضافة للسلة — ${sub.toLocaleString()} د.ع`;
+    }
+  }
+
+  window.confirmAddFromModal = () => {
+    if (!activeModalItem) return;
+    cart[activeModalItem.id] = modalQty;
+    saveCart();
+    window.renderMenu();
+    window.closeModal("itemModal");
+    showToast(`تمت إضافة ${activeModalItem.name} (${modalQty}) ✓`);
+  };
+
+  // نافذة السلة
+  window.openCartModal = () => {
+    renderCartItems();
+    document.getElementById("cartModal").classList.add("open");
+  };
+
+  window.closeModal = (id) => {
+    document.getElementById(id).classList.remove("open");
+  };
+
+  window.changeCartQty = (id, delta) => {
+    const next = (cart[id] || 0) + delta;
+    if (next <= 0) delete cart[id];
+    else cart[id] = next;
+    saveCart();
+    renderCartItems();
+    window.renderMenu();
+  };
+
+  function getCartStats() {
+    let total = 0, count = 0;
+    const list = [];
+    for (const item of MENU) {
+      const q = cart[item.id] || 0;
+      if (q > 0) {
+        total += q * Number(item.price);
+        count += q;
+        list.push({ ...item, qty: q });
+      }
+    }
+    return { total, count, list };
+  }
+
+  function updateCartUI() {
+    const { total, count } = getCartStats();
+    document.getElementById("headerBadge").textContent = count;
+    document.getElementById("fcbCount").textContent = count;
+    document.getElementById("fcbPrice").textContent = `${total.toLocaleString()} د.ع`;
+    document.getElementById("cartTotalPrice").textContent = `${total.toLocaleString()} د.ع`;
+    const isTracking = !document.getElementById("trackSection").classList.contains("hidden");
+    document.getElementById("floatingCartBar").classList.toggle("hidden", count === 0 || isTracking);
+  }
+
+  function renderCartItems() {
+    const { list } = getCartStats();
+    const container = document.getElementById("cartItemsContainer");
+    const formWrap = document.getElementById("checkoutFormWrap");
+
+    if (!list.length) {
+      container.innerHTML = `<div class="empty" style="padding:24px;">🛒 سلتك فارغة حالياً<br><small>اختر وجباتك من المنيو لإضافتها هنا</small></div>`;
+      formWrap.classList.add("hidden");
+      return;
+    }
+
+    formWrap.classList.remove("hidden");
+    container.innerHTML = list.map(i => `
+      <div class="cart-item-row">
+        <div class="cart-item-info">
+          <div class="cart-item-title">${i.name}</div>
+          <div class="cart-item-sub">${(i.qty * Number(i.price)).toLocaleString()} د.ع</div>
+        </div>
+        <div class="cart-qty-sm">
+          <button class="p" onclick="window.changeCartQty('${i.id}', 1)">+</button>
+          <span style="min-width:20px; text-align:center; font-weight:800;">${i.qty}</span>
+          <button class="m" onclick="window.changeCartQty('${i.id}', -1)">${i.qty === 1 ? '🗑' : '-'}</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // التحقق من الاسم والهاتف والعنوان قبل الإرسال
+  function clearErrors() {
+    ["custName","custPhone","custAddress"].forEach(id => document.getElementById(id).classList.remove("invalid"));
+    ["errName","errPhone","errAddress"].forEach(id => document.getElementById(id).classList.remove("show"));
+  }
+
+  window.submitOrder = async () => {
+    clearErrors();
+    const { list, total } = getCartStats();
+    if (!list.length) return showToast("السلة فارغة!");
+
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+
+    let valid = true;
+    if (name.length < 2) {
+      document.getElementById("custName").classList.add("invalid");
+      document.getElementById("errName").classList.add("show");
+      valid = false;
+    }
+    if (!/^07\d{9}$/.test(phone)) {
+      document.getElementById("custPhone").classList.add("invalid");
+      document.getElementById("errPhone").classList.add("show");
+      valid = false;
+    }
+    if (address.length < 5) {
+      document.getElementById("custAddress").classList.add("invalid");
+      document.getElementById("errAddress").classList.add("show");
+      valid = false;
+    }
+    if (!valid) {
+      showToast("يرجى إكمال البيانات المطلوبة أولاً ⚠️");
+      return;
+    }
+
+    const btn = document.getElementById("submitOrderBtn");
+    btn.disabled = true;
+    btn.textContent = "جاري إرسال الطلب...";
+
+    try {
+      const items = list.map(i => ({ name: i.name, price: Number(i.price), qty: i.qty }));
+      const docRef = await addDoc(collection(db, "orders"), {
+        customerName: name, phone, address, items, total,
+        status: "قيد الانتظار", driver: "", createdAt: serverTimestamp()
+      });
+      cart = {};
+      localStorage.removeItem("deliveryCart");
+      localStorage.setItem("lastOrderId", docRef.id);
+      window.closeModal("cartModal");
+      showToast("تم إرسال طلبك بنجاح! 🎉");
+      watchOrder(docRef.id);
+    } catch (e) {
+      alert("حدث خطأ أثناء إرسال الطلب: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "🚀 تأكيد وإرسال الطلب الآن";
+    }
+  };
+
+  const STEPS = ["قيد الانتظار", "قيد التحضير", "خرج للتوصيل", "تم التسليم"];
+
+  function watchOrder(orderId) {
+    document.getElementById("menuSection").classList.add("hidden");
+    document.getElementById("stickyTools").classList.add("hidden");
+    document.getElementById("floatingCartBar").classList.add("hidden");
+    document.getElementById("headerCartBtn").classList.add("hidden");
+    document.getElementById("trackSection").classList.remove("hidden");
+
+    onSnapshot(doc(db, "orders", orderId), (snap) => {
+      if (!snap.exists()) return;
+      const o = snap.data();
+      const idx = Math.max(0, STEPS.indexOf(o.status));
+      document.getElementById("trackStatusPill").textContent = o.status;
+      document.getElementById("progressSteps").innerHTML = STEPS.map((s, i) => `
+        <div class="step ${i < idx ? 'done' : (i === idx ? 'current' : '')}">
+          <div class="step-dot">${i < idx ? '✓' : (i + 1)}</div>
+          <div class="step-label">${s}</div>
+        </div>
+      `).join("");
+
+      const itemsTxt = (o.items || []).map(i => `${i.name} × ${i.qty}`).join("، ");
+      document.getElementById("trackInfo").innerHTML =
+        `<strong>الاسم:</strong> ${o.customerName}<br>` +
+        `<strong>الهاتف:</strong> ${o.phone}<br>` +
+        `<strong>العنوان:</strong> ${o.address}<br>` +
+        `<strong>الطلبات:</strong> ${itemsTxt}<br>` +
+        `<strong>المبلغ الإجمالي:</strong> <span style="color:var(--primary); font-weight:800;">${Number(o.total).toLocaleString()} د.ع</span>` +
+        (o.driver ? `<br><strong>🛵 سائق الدلفري:</strong> ${o.driver}` : "");
+    });
+  }
+
+  window.newOrder = () => {
+    localStorage.removeItem("lastOrderId");
+    location.reload();
+  };
+
+  const savedId = localStorage.getItem("lastOrderId");
+  if (savedId) watchOrder(savedId);
+</script>
+</body>
+</html>
