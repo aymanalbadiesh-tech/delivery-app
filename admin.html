@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة - الطلبات والمنيو</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 40px; }
+    header { background: #1e293b; padding: 14px 16px; text-align: center; font-size: 1.15rem; font-weight: bold; }
+    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10; }
+    .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: bold; color: #94a3b8; border-bottom: 3px solid transparent; }
+    .tab.active { color: #38bdf8; border-color: #38bdf8; }
+    .container { padding: 12px; max-width: 720px; margin: auto; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input, select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; margin-top: 4px; }
+    .row input, .row select { flex: 1; width: auto; }
+    button { background: #22c55e; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: bold; cursor: pointer; }
+    button.blue { background: #0284c7; }
+    button.red { background: #ef4444; }
+    .status { display: inline-block; background: #f59e0b; color: #000; padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
+    .hidden { display: none; }
+    label { font-size: 0.82rem; color: #cbd5e1; display: block; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>🖥️ لوحة الإدارة</header>
+<div class="tabs">
+  <div class="tab active" id="tabOrders" onclick="window.switchTab('orders')">📦 الطلبات</div>
+  <div class="tab" id="tabMenu" onclick="window.switchTab('menu')">🍔 إدارة المنيو</div>
+</div>
+
+<div class="container">
+  <!-- قسم الطلبات -->
+  <div id="ordersSection">
+    <div id="ordersList">جاري تحميل الطلبات...</div>
+  </div>
+
+  <!-- قسم إدارة المنيو -->
+  <div id="menuSection" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">➕ إضافة صنف جديد</h3>
+      <label>اسم الصنف</label>
+      <input id="mName" placeholder="مثال: برغر لحم دبل" />
+      <div class="row">
+        <div style="flex:1;">
+          <label>السعر (د.ع)</label>
+          <input id="mPrice" type="number" placeholder="5000" />
+        </div>
+        <div style="flex:1;">
+          <label>القسم</label>
+          <select id="mCat">
+            <option>برغر</option>
+            <option>شاورما</option>
+            <option>وجبات كريسبي</option>
+            <option>مقبلات وصلصات</option>
+            <option>مشروبات</option>
+          </select>
+        </div>
+      </div>
+      <label>وصف مختصر (اختياري)</label>
+      <input id="mDesc" placeholder="مثال: قطعتين لحم، جبن شيدر، صوص خاص" />
+      <div class="row">
+        <div style="flex:1;">
+          <label>أيقونة إيموجي</label>
+          <input id="mEmoji" placeholder="🍔" value="🍔" />
+        </div>
+        <div style="flex:2;">
+          <label>رابط صورة (اختياري)</label>
+          <input id="mImage" placeholder="https://..." />
+        </div>
+      </div>
+      <button style="width:100%; margin-top:12px;" onclick="window.addMenuItem()">حفظ الصنف في المنيو</button>
+    </div>
+
+    <h4 style="margin:14px 4px 8px;">الأصناف الحالية (اضغط تعديل أو حذف)</h4>
+    <div id="adminMenuList">جاري التحميل...</div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDzlf_CB8oLNhWn0wEZ5HKRauPQgfE8yn0",
+    authDomain: "delivery-app-74c02.firebaseapp.com",
+    projectId: "delivery-app-74c02",
+    storageBucket: "delivery-app-74c02.firebasestorage.app",
+    messagingSenderId: "1026496082223",
+    appId: "1:1026496082223:web:21bebeeb769959d05731da"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.switchTab = (t) => {
+    document.getElementById("ordersSection").classList.toggle("hidden", t !== "orders");
+    document.getElementById("menuSection").classList.toggle("hidden", t !== "menu");
+    document.getElementById("tabOrders").classList.toggle("active", t === "orders");
+    document.getElementById("tabMenu").classList.toggle("active", t === "menu");
+  };
+
+  // --- الطلبات ---
+  onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snapshot) => {
+    const list = document.getElementById("ordersList");
+    if (snapshot.empty) { list.innerHTML = "<p style='text-align:center;'>لا توجد طلبات حتى الآن.</p>"; return; }
+    list.innerHTML = snapshot.docs.map(d => {
+      const o = d.data();
+      const itemsText = (o.items || []).map(i => `${i.name} (${i.qty})`).join("، ");
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${o.customerName} - ${o.phone}</strong>
+            <span class="status">${o.status}</span>
+          </div>
+          <p style="margin:6px 0; font-size:0.9rem; color:#cbd5e1;">📍 ${o.address}</p>
+          <p style="margin:6px 0; font-size:0.9rem;">🍽️ ${itemsText}</p>
+          <p style="margin:6px 0; font-weight:bold; color:#4ade80;">💰 ${Number(o.total).toLocaleString()} د.ع</p>
+          <div class="row">
+            <input id="drv-${d.id}" placeholder="اسم سائق الدلفري" value="${o.driver || ''}" />
+            <select id="sts-${d.id}">
+              <option ${o.status==='قيد الانتظار'?'selected':''}>قيد الانتظار</option>
+              <option ${o.status==='قيد التحضير'?'selected':''}>قيد التحضير</option>
+              <option ${o.status==='خرج للتوصيل'?'selected':''}>خرج للتوصيل</option>
+              <option ${o.status==='تم التسليم'?'selected':''}>تم التسليم</option>
+            </select>
+            <button onclick="window.saveOrder('${d.id}')">تحديث</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  });
+
+  window.saveOrder = async (id) => {
+    await updateDoc(doc(db, "orders", id), {
+      status: document.getElementById(`sts-${id}`).value,
+      driver: document.getElementById(`drv-${id}`).value.trim()
+    });
+    alert("تم تحديث الطلب");
+  };
+
+  // --- إدارة المنيو ---
+  onSnapshot(collection(db, "menu"), (snap) => {
+    const list = document.getElementById("adminMenuList");
+    if (snap.empty) { list.innerHTML = "<p style='text-align:center; color:#94a3b8;'>لا توجد أصناف، أضف أول صنف من الأعلى.</p>"; return; }
+    list.innerHTML = snap.docs.map(d => {
+      const m = d.data();
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${m.emoji || '🍽️'} ${m.name} (${m.category})</strong>
+            <span style="color:#4ade80; font-weight:bold;">${Number(m.price).toLocaleString()} د.ع</span>
+          </div>
+          <div class="row">
+            <input id="ep-${d.id}" type="number" value="${m.price}" placeholder="السعر" />
+            <button class="blue" onclick="window.updatePrice('${d.id}')">تعديل السعر</button>
+            <button class="red" onclick="window.deleteMenuItem('${d.id}')">حذف</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  });
+
+  window.addMenuItem = async () => {
+    const name = document.getElementById("mName").value.trim();
+    const price = Number(document.getElementById("mPrice").value);
+    const category = document.getElementById("mCat").value;
+    const desc = document.getElementById("mDesc").value.trim();
+    const emoji = document.getElementById("mEmoji").value.trim() || "🍽️";
+    const image = document.getElementById("mImage").value.trim();
+    if (!name || !price) return alert("يرجى إدخال اسم الصنف والسعر");
+    await addDoc(collection(db, "menu"), { name, price, category, desc, emoji, image, available: true });
+    document.getElementById("mName").value = "";
+    document.getElementById("mPrice").value = "";
+    document.getElementById("mDesc").value = "";
+    document.getElementById("mImage").value = "";
+    alert("تمت إضافة الصنف وسيظهر فوراً للزبائن!");
+  };
+
+  window.updatePrice = async (id) => {
+    const price = Number(document.getElementById(`ep-${id}`).value);
+    if (!price) return;
+    await updateDoc(doc(db, "menu", id), { price });
+    alert("تم تحديث السعر");
+  };
+
+  window.deleteMenuItem = async (id) => {
+    if (!confirm("هل أنت متأكد من حذف هذا الصنف؟")) return;
+    await deleteDoc(doc(db, "menu", id));
+  };
+</script>
+</body>
+</html>
