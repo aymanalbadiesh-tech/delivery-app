@@ -300,6 +300,22 @@
     </div>
   </div>
 </div>
+<script>
+  window.addEventListener("error", function(e) {
+    document.body.insertAdjacentHTML("afterbegin",
+      `<div style="background:#fee2e2;color:#b91c1c;padding:12px;margin:10px;border-radius:10px;font-weight:bold;direction:ltr;text-align:left;z-index:9999;position:relative;">
+        ERROR: ${e.message}
+      </div>`
+    );
+  });
+  window.addEventListener("unhandledrejection", function(e) {
+    document.body.insertAdjacentHTML("afterbegin",
+      `<div style="background:#fee2e2;color:#b91c1c;padding:12px;margin:10px;border-radius:10px;font-weight:bold;direction:ltr;text-align:left;z-index:9999;position:relative;">
+        PROMISE ERROR: ${e.reason}
+      </div>`
+    );
+  });
+</script>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
