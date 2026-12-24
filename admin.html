@@ -2,87 +2,112 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>لوحة الإدارة - الطلبات والمنيو</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 40px; }
-    header { background: #1e293b; padding: 14px 16px; text-align: center; font-size: 1.15rem; font-weight: bold; }
-    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10; }
-    .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: bold; color: #94a3b8; border-bottom: 3px solid transparent; }
-    .tab.active { color: #38bdf8; border-color: #38bdf8; }
-    .container { padding: 12px; max-width: 720px; margin: auto; }
-    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    input, select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; margin-top: 4px; }
-    .row input, .row select { flex: 1; width: auto; }
-    button { background: #22c55e; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: bold; cursor: pointer; }
-    button.blue { background: #0284c7; }
-    button.red { background: #ef4444; }
-    .status { display: inline-block; background: #f59e0b; color: #000; padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
-    .hidden { display: none; }
-    label { font-size: 0.82rem; color: #cbd5e1; display: block; margin-top: 8px; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --primary: #ea580c;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    header {
+      background: #1e293b; padding: 14px 16px; text-align: center;
+      font-size: 1.15rem; font-weight: 800; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+
+    .tabs { display: flex; background: #1e293b; border-bottom: 1px solid var(--border); position: sticky; top: 53px; z-index: 19; }
+    .tab-btn {
+      flex: 1; padding: 12px; border: none; background: transparent; color: var(--muted);
+      font-size: 0.95rem; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56,189,248,0.08); }
+
+    .container { padding: 14px; max-width: 720px; margin: auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .status-badge { padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 800; background: #334155; color: #fff; }
+    .status-badge.pending { background: #f59e0b; color: #0f172a; }
+    .status-badge.prep { background: #38bdf8; color: #0f172a; }
+    .status-badge.out { background: #a855f7; color: #fff; }
+    .status-badge.done { background: #22c55e; color: #0f172a; }
+
+    .info-line { font-size: 0.9rem; color: #e2e8f0; margin: 4px 0; line-height: 1.5; }
+    .items-box { background: #0f172a; padding: 10px; border-radius: 10px; margin: 8px 0; font-size: 0.88rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 12px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; color: #fff; background: #334155;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-blue { background: #0284c7; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: var(--danger); }
+
+    .form-grid { display: flex; flex-direction: column; gap: 10px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 0.92rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    .menu-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .menu-meta { flex: 1; min-width: 0; }
+    .empty { text-align: center; color: var(--muted); padding: 30px 12px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <header>🖥️ لوحة الإدارة</header>
+
 <div class="tabs">
-  <div class="tab active" id="tabOrders" onclick="window.switchTab('orders')">📦 الطلبات</div>
-  <div class="tab" id="tabMenu" onclick="window.switchTab('menu')">🍔 إدارة المنيو</div>
+  <button class="tab-btn active" id="tabOrdersBtn" onclick="window.switchTab('orders')">📦 الطلبات</button>
+  <button class="tab-btn" id="tabMenuBtn" onclick="window.switchTab('menu')">🍔 إدارة المنيو</button>
 </div>
 
 <div class="container">
   <!-- قسم الطلبات -->
   <div id="ordersSection">
-    <div id="ordersList">جاري تحميل الطلبات...</div>
+    <div id="ordersList"><div class="empty">جاري تحميل الطلبات...</div></div>
   </div>
 
   <!-- قسم إدارة المنيو -->
   <div id="menuSection" class="hidden">
     <div class="card">
       <h3 style="margin-top:0;">➕ إضافة صنف جديد</h3>
-      <label>اسم الصنف</label>
-      <input id="mName" placeholder="مثال: برغر لحم دبل" />
-      <div class="row">
-        <div style="flex:1;">
-          <label>السعر (د.ع)</label>
-          <input id="mPrice" type="number" placeholder="5000" />
-        </div>
-        <div style="flex:1;">
-          <label>القسم</label>
-          <select id="mCat">
-            <option>برغر</option>
-            <option>شاورما</option>
-            <option>وجبات كريسبي</option>
-            <option>مقبلات وصلصات</option>
-            <option>مشروبات</option>
-          </select>
-        </div>
+      <div class="form-grid">
+        <input id="itemName" type="text" placeholder="اسم الصنف (مثال: برغر دجاج)" />
+        <input id="itemPrice" type="number" placeholder="السعر بالدينار (مثال: 5000)" />
+        <input id="itemCategory" type="text" placeholder="القسم (مثال: برغر، شاورما، مشروبات)" />
+        <input id="itemEmoji" type="text" placeholder="إيموجي اختياري (مثال: 🍔)" value="🍔" />
+        <input id="itemImage" type="url" placeholder="رابط صورة مباشر (اختياري)" />
+        <textarea id="itemDesc" rows="2" placeholder="وصف قصير للوجبة (اختياري)"></textarea>
+        <button class="btn btn-primary" style="padding:12px; font-size:0.95rem;" onclick="window.addMenuItem()">حفظ وإضافة للمنيو</button>
       </div>
-      <label>وصف مختصر (اختياري)</label>
-      <input id="mDesc" placeholder="مثال: قطعتين لحم، جبن شيدر، صوص خاص" />
-      <div class="row">
-        <div style="flex:1;">
-          <label>أيقونة إيموجي</label>
-          <input id="mEmoji" placeholder="🍔" value="🍔" />
-        </div>
-        <div style="flex:2;">
-          <label>رابط صورة (اختياري)</label>
-          <input id="mImage" placeholder="https://..." />
-        </div>
-      </div>
-      <button style="width:100%; margin-top:12px;" onclick="window.addMenuItem()">حفظ الصنف في المنيو</button>
     </div>
 
-    <h4 style="margin:14px 4px 8px;">الأصناف الحالية (اضغط تعديل أو حذف)</h4>
-    <div id="adminMenuList">جاري التحميل...</div>
+    <h3 style="margin:14px 4px 10px;">📋 الأصناف الحالية</h3>
+    <div id="adminMenuList"><div class="empty">جاري تحميل المنيو...</div></div>
   </div>
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeFirestore, getDocs, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDzlf_CB8oLNhWn0wEZ5HKRauPQgfE8yn0",
@@ -94,101 +119,137 @@
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+  const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
-  window.switchTab = (t) => {
-    document.getElementById("ordersSection").classList.toggle("hidden", t !== "orders");
-    document.getElementById("menuSection").classList.toggle("hidden", t !== "menu");
-    document.getElementById("tabOrders").classList.toggle("active", t === "orders");
-    document.getElementById("tabMenu").classList.toggle("active", t === "menu");
+  window.switchTab = (tab) => {
+    const isOrders = tab === "orders";
+    document.getElementById("ordersSection").classList.toggle("hidden", !isOrders);
+    document.getElementById("menuSection").classList.toggle("hidden", isOrders);
+    document.getElementById("tabOrdersBtn").classList.toggle("active", isOrders);
+    document.getElementById("tabMenuBtn").classList.toggle("active", !isOrders);
   };
 
-  // --- الطلبات ---
-  onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snapshot) => {
+  function statusClass(s) {
+    if (s === "قيد التحضير") return "prep";
+    if (s === "خرج للتوصيل") return "out";
+    if (s === "تم التسليم") return "done";
+    return "pending";
+  }
+
+  function renderOrders(snap) {
     const list = document.getElementById("ordersList");
-    if (snapshot.empty) { list.innerHTML = "<p style='text-align:center;'>لا توجد طلبات حتى الآن.</p>"; return; }
-    list.innerHTML = snapshot.docs.map(d => {
-      const o = d.data();
-      const itemsText = (o.items || []).map(i => `${i.name} (${i.qty})`).join("، ");
+    const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    orders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+    if (!orders.length) {
+      list.innerHTML = `<div class="empty">لا توجد طلبات حالياً.</div>`;
+      return;
+    }
+
+    list.innerHTML = orders.map(o => {
+      const itemsHtml = (o.items || []).map(i => `• ${i.name} × ${i.qty} (${(i.price * i.qty).toLocaleString()} د.ع)`).join("<br>");
       return `
         <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${o.customerName} - ${o.phone}</strong>
-            <span class="status">${o.status}</span>
+          <div class="order-head">
+            <strong>👤 ${o.customerName || "بدون اسم"}</strong>
+            <span class="status-badge ${statusClass(o.status)}">${o.status || "قيد الانتظار"}</span>
           </div>
-          <p style="margin:6px 0; font-size:0.9rem; color:#cbd5e1;">📍 ${o.address}</p>
-          <p style="margin:6px 0; font-size:0.9rem;">🍽️ ${itemsText}</p>
-          <p style="margin:6px 0; font-weight:bold; color:#4ade80;">💰 ${Number(o.total).toLocaleString()} د.ع</p>
-          <div class="row">
-            <input id="drv-${d.id}" placeholder="اسم سائق الدلفري" value="${o.driver || ''}" />
-            <select id="sts-${d.id}">
-              <option ${o.status==='قيد الانتظار'?'selected':''}>قيد الانتظار</option>
-              <option ${o.status==='قيد التحضير'?'selected':''}>قيد التحضير</option>
-              <option ${o.status==='خرج للتوصيل'?'selected':''}>خرج للتوصيل</option>
-              <option ${o.status==='تم التسليم'?'selected':''}>تم التسليم</option>
-            </select>
-            <button onclick="window.saveOrder('${d.id}')">تحديث</button>
+          <div class="info-line">📞 ${o.phone || "-"}</div>
+          <div class="info-line">📍 ${o.address || "-"}</div>
+          ${o.driver ? `<div class="info-line">🛵 السائق: ${o.driver}</div>` : ""}
+          <div class="items-box">${itemsHtml}</div>
+          <div class="info-line" style="color:#fb923c; font-weight:800;">الإجمالي: ${Number(o.total || 0).toLocaleString()} د.ع</div>
+          <div class="actions">
+            <button class="btn btn-blue" onclick="window.setOrderStatus('${o.id}', 'قيد التحضير')">قيد التحضير</button>
+            <button class="btn btn-primary" onclick="window.setOrderStatus('${o.id}', 'خرج للتوصيل')">إرسال للدلفري</button>
+            <button class="btn btn-green" onclick="window.setOrderStatus('${o.id}', 'تم التسليم')">تم التسليم</button>
+            <button class="btn btn-red" onclick="window.removeOrder('${o.id}')">حذف</button>
           </div>
         </div>
       `;
     }).join("");
-  });
+  }
 
-  window.saveOrder = async (id) => {
-    await updateDoc(doc(db, "orders", id), {
-      status: document.getElementById(`sts-${id}`).value,
-      driver: document.getElementById(`drv-${id}`).value.trim()
-    });
-    alert("تم تحديث الطلب");
+  function showOrdersError(err) {
+    document.getElementById("ordersList").innerHTML =
+      `<div class="empty" style="color:#ef4444;">خطأ في تحميل الطلبات:<br><small>${err.message}</small></div>`;
+  }
+
+  getDocs(collection(db, "orders")).then(renderOrders).catch(showOrdersError);
+  onSnapshot(collection(db, "orders"), renderOrders, showOrdersError);
+
+  window.setOrderStatus = async (id, status) => {
+    try {
+      await updateDoc(doc(db, "orders", id), { status });
+    } catch (e) { alert("خطأ: " + e.message); }
   };
 
-  // --- إدارة المنيو ---
-  onSnapshot(collection(db, "menu"), (snap) => {
+  window.removeOrder = async (id) => {
+    if (!confirm("هل تريد حذف هذا الطلب؟")) return;
+    try {
+      await deleteDoc(doc(db, "orders", id));
+    } catch (e) { alert("خطأ: " + e.message); }
+  };
+
+  function renderAdminMenu(snap) {
     const list = document.getElementById("adminMenuList");
-    if (snap.empty) { list.innerHTML = "<p style='text-align:center; color:#94a3b8;'>لا توجد أصناف، أضف أول صنف من الأعلى.</p>"; return; }
-    list.innerHTML = snap.docs.map(d => {
-      const m = d.data();
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${m.emoji || '🍽️'} ${m.name} (${m.category})</strong>
-            <span style="color:#4ade80; font-weight:bold;">${Number(m.price).toLocaleString()} د.ع</span>
-          </div>
-          <div class="row">
-            <input id="ep-${d.id}" type="number" value="${m.price}" placeholder="السعر" />
-            <button class="blue" onclick="window.updatePrice('${d.id}')">تعديل السعر</button>
-            <button class="red" onclick="window.deleteMenuItem('${d.id}')">حذف</button>
-          </div>
+    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!items.length) {
+      list.innerHTML = `<div class="empty">لا توجد أصناف مضافة بعد.</div>`;
+      return;
+    }
+    list.innerHTML = items.map(i => `
+      <div class="card menu-row">
+        <div class="menu-meta">
+          <strong>${i.emoji || "🍽️"} ${i.name}</strong>
+          <div class="info-line" style="color:#94a3b8; font-size:0.82rem;">${i.category || "عام"} • ${Number(i.price).toLocaleString()} د.ع</div>
         </div>
-      `;
-    }).join("");
-  });
+        <button class="btn ${i.available === false ? 'btn-green' : ''}" onclick="window.toggleItem('${i.id}', ${i.available !== false})">
+          ${i.available === false ? 'إظهار' : 'إخفاء'}
+        </button>
+        <button class="btn btn-red" onclick="window.deleteItem('${i.id}')">حذف</button>
+      </div>
+    `).join("");
+  }
+
+  function showMenuError(err) {
+    document.getElementById("adminMenuList").innerHTML =
+      `<div class="empty" style="color:#ef4444;">خطأ في تحميل المنيو:<br><small>${err.message}</small></div>`;
+  }
+
+  getDocs(collection(db, "menu")).then(renderAdminMenu).catch(showMenuError);
+  onSnapshot(collection(db, "menu"), renderAdminMenu, showMenuError);
 
   window.addMenuItem = async () => {
-    const name = document.getElementById("mName").value.trim();
-    const price = Number(document.getElementById("mPrice").value);
-    const category = document.getElementById("mCat").value;
-    const desc = document.getElementById("mDesc").value.trim();
-    const emoji = document.getElementById("mEmoji").value.trim() || "🍽️";
-    const image = document.getElementById("mImage").value.trim();
-    if (!name || !price) return alert("يرجى إدخال اسم الصنف والسعر");
-    await addDoc(collection(db, "menu"), { name, price, category, desc, emoji, image, available: true });
-    document.getElementById("mName").value = "";
-    document.getElementById("mPrice").value = "";
-    document.getElementById("mDesc").value = "";
-    document.getElementById("mImage").value = "";
-    alert("تمت إضافة الصنف وسيظهر فوراً للزبائن!");
+    const name = document.getElementById("itemName").value.trim();
+    const price = Number(document.getElementById("itemPrice").value);
+    const category = document.getElementById("itemCategory").value.trim() || "عام";
+    const emoji = document.getElementById("itemEmoji").value.trim() || "🍽️";
+    const image = document.getElementById("itemImage").value.trim();
+    const desc = document.getElementById("itemDesc").value.trim();
+
+    if (!name || !price) return alert("يرجى إدخال اسم الصنف والسعر.");
+
+    try {
+      await addDoc(collection(db, "menu"), {
+        name, price, category, emoji, image, desc, available: true
+      });
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemPrice").value = "";
+      document.getElementById("itemImage").value = "";
+      document.getElementById("itemDesc").value = "";
+      alert("تمت إضافة الصنف بنجاح ✓");
+    } catch (e) {
+      alert("خطأ أثناء الإضافة: " + e.message);
+    }
   };
 
-  window.updatePrice = async (id) => {
-    const price = Number(document.getElementById(`ep-${id}`).value);
-    if (!price) return;
-    await updateDoc(doc(db, "menu", id), { price });
-    alert("تم تحديث السعر");
+  window.toggleItem = async (id, current) => {
+    await updateDoc(doc(db, "menu", id), { available: !current });
   };
 
-  window.deleteMenuItem = async (id) => {
-    if (!confirm("هل أنت متأكد من حذف هذا الصنف؟")) return;
+  window.deleteItem = async (id) => {
+    if (!confirm("هل تريد حذف هذا الصنف؟")) return;
     await deleteDoc(doc(db, "menu", id));
   };
 </script>
