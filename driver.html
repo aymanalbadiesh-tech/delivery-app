@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق الدلفري</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 30px; }
+    header { background: #0284c7; color: #fff; padding: 14px 16px; text-align: center; font-size: 1.15rem; font-weight: bold; }
+    .container { padding: 12px; max-width: 600px; margin: auto; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    button, a.btn { flex: 1; text-align: center; text-decoration: none; border: none; border-radius: 8px; padding: 10px; font-weight: bold; color: #fff; cursor: pointer; font-size: 0.95rem; }
+    .call { background: #0284c7; }
+    .done { background: #16a34a; }
+  </style>
+</head>
+<body>
+
+<header>🛵 طلبات الدلفري</header>
+<div class="container" id="driverList">جاري تحميل الطلبات...</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, query, where, onSnapshot, doc, updateDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDzlf_CB8oLNhWn0wEZ5HKRauPQgfE8yn0",
+    authDomain: "delivery-app-74c02.firebaseapp.com",
+    projectId: "delivery-app-74c02",
+    storageBucket: "delivery-app-74c02.firebasestorage.app",
+    messagingSenderId: "1026496082223",
+    appId: "1:1026496082223:web:21bebeeb769959d05731da"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // يعرض الطلبات التي حالتها "خرج للتوصيل"
+  const q = query(collection(db, "orders"), where("status", "==", "خرج للتوصيل"));
+
+  onSnapshot(q, (snapshot) => {
+    const list = document.getElementById("driverList");
+    if (snapshot.empty) {
+      list.innerHTML = "<p style='text-align:center;'>لا توجد طلبات للتوصيل حالياً.</p>";
+      return;
+    }
+    list.innerHTML = snapshot.docs.map(d => {
+      const o = d.data();
+      return `
+        <div class="card">
+          <h3 style="margin:0 0 6px;">${o.customerName}</h3>
+          <p style="margin:4px 0;">📍 <strong>العنوان:</strong> ${o.address}</p>
+          <p style="margin:4px 0;">💰 <strong>المبلغ المطلوب:</strong> ${Number(o.total).toLocaleString()} د.ع</p>
+          <p style="margin:4px 0; color:#64748b;">🛵 السائق: ${o.driver || 'غير محدد'}</p>
+          <div class="actions">
+            <a class="btn call" href="tel:${o.phone}">📞 اتصال بالزبون</a>
+            <button class="done" onclick="window.markDelivered('${d.id}')">✅ تم التسليم</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  });
+
+  window.markDelivered = async (id) => {
+    await updateDoc(doc(db, "orders", id), { status: "تم التسليم" });
+    alert("تم تأكيد التسليم بنجاح!");
+  };
+</script>
+</body>
+</html>
